@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ChambaSegura Pyme</title>
+<meta name="description" content="Plataforma con agentes IA que traduce experiencia laboral, audita riesgos SST de vacantes y genera el paquete de contratación." />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+<!-- ============ TOPBAR ============ -->
+<header class="topbar">
+  <div class="topbar__inner">
+    <div class="brand">
+      <img src="assets/logo.svg" alt="" class="brand__mark" width="34" height="34" />
+      <div class="brand__text">
+        <span class="brand__name">Chamba<strong>Segura</strong> Pyme</span>
+        <span class="brand__tag">Talento formal &amp; trabajo seguro</span>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Pasos de la plataforma">
+      <button class="tab is-active" role="tab" aria-selected="true"  aria-controls="view-talento" id="tab-talento" data-view="talento">
+        <span class="tab__num">1</span> Talento
+      </button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="view-pyme" id="tab-pyme" data-view="pyme">
+        <span class="tab__num">2</span> Pyme
+      </button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="view-match" id="tab-match" data-view="match">
+        <span class="tab__num">3</span> Match &amp; Entrega
+      </button>
+    </nav>
+
+    <div class="topbar__right">
+      <span id="backendBadge" class="badge badge--idle" title="Estado de conexión con el backend">
+        <span class="dot"></span><span id="backendBadgeText">Verificando…</span>
+      </span>
+      <button id="themeToggle" class="icon-btn" type="button" title="Cambiar tema" aria-label="Cambiar tema">◐</button>
+    </div>
+  </div>
+  <div class="progress"><div class="progress__bar" id="progressBar" style="width:33%"></div></div>
+</header>
+
+<main class="wrap">
+
+  <!-- ====================================================== -->
+  <!-- VISTA 1 · TALENTO                                      -->
+  <!-- ====================================================== -->
+  <section id="view-talento" class="view is-active" role="tabpanel" aria-labelledby="tab-talento">
+    <div class="view__head">
+      <h1>Soy Talento <span class="muted">/ Busco chamba</span></h1>
+      <p class="lead">Cuéntanos qué sabes hacer con tus propias palabras. El <strong>Agente Traductor de Talento</strong> convierte tu experiencia en un CV estandarizado, detecta tus brechas frente al mercado y te recomienda micro-cursos gratuitos verificados.</p>
+    </div>
+
+    <div class="grid grid--split">
+
+      <!-- ---------- Formulario ---------- -->
+      <form class="card card--form" id="formTalento" novalidate>
+        <h2 class="card__title">Tu experiencia</h2>
+
+        <label class="field">
+          <span class="field__label">Describe tu experiencia <em>*</em></span>
+          <textarea id="talentoExperiencia" rows="7" required
+            placeholder="Ej.: He trabajado 2 años en un almacén en Ate. Recibía la mercadería, la contaba, armaba los pedidos y atendía a los clientes que venían a recoger. También cobraba por Yape y Plin."></textarea>
+          <span class="field__hint">Escribe natural, como le contarías a un amigo. No necesitas palabras técnicas.</span>
+        </label>
+
+        <label class="field">
+          <span class="field__label">Puesto al que postulas <em>*</em></span>
+          <input type="text" id="talentoPuesto" required placeholder="Ej.: Asistente de Logística" />
+        </label>
+
+        <div class="field">
+          <span class="field__label">Opcional: audio o CV</span>
+          <label class="dropzone" id="dropzone" for="talentoArchivo">
+            <input type="file" id="talentoArchivo" accept=".mp3,.wav,.m4a,.ogg,.pdf" hidden />
+            <span class="dropzone__icon">🎙️</span>
+            <span class="dropzone__text"><strong>Sube un audio</strong> (.mp3 / .wav) contando tu experiencia<br />o tu <strong>CV en .pdf</strong></span>
+            <span class="dropzone__cta">Elegir archivo</span>
+          </label>
+          <div id="archivoInfo" class="filechip" hidden>
+            <span id="archivoNombre"></span>
+            <button type="button" id="archivoQuitar" class="filechip__x" aria-label="Quitar archivo">✕</button>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn btn--primary" id="btnTalento">
+            <span class="btn__label">Analizar mi perfil</span>
+          </button>
+          <button type="button" class="btn btn--ghost" data-demo="talento">Usar ejemplo</button>
+        </div>
+      </form>
+
+      <!-- ---------- Resultado ---------- -->
+      <div class="card card--result" id="resultTalento">
+        <div class="empty" id="emptyTalento">
+          <div class="empty__icon">📄</div>
+          <p class="empty__title">Aún no hay perfil analizado</p>
+          <p class="empty__sub">Completa el formulario y presiona <em>Analizar mi perfil</em>. El agente responde en ~2–4 segundos.</p>
+        </div>
+        <div class="loading" id="loadingTalento" hidden>
+          <div class="spinner"></div>
+          <p>Analizando con Gemini…</p>
+          <p class="loading__sub">Extrayendo habilidades reales y buscando cursos verificados.</p>
+        </div>
+        <div class="result" id="outTalento" hidden></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ====================================================== -->
+  <!-- VISTA 2 · PYME                                         -->
+  <!-- ====================================================== -->
+  <section id="view-pyme" class="view" role="tabpanel" aria-labelledby="tab-pyme" hidden>
+    <div class="view__head">
+      <h1>Soy Pyme <span class="muted">/ Busco personal</span></h1>
+      <p class="lead">Describe el puesto en lenguaje común. El <strong>Agente Auditor SST</strong> formaliza la vacante y la cruza con los accidentes mortales notificados al <strong>MTPE (2012–2024)</strong> para tu sector y región.</p>
+    </div>
+
+    <div class="grid grid--split">
+
+      <form class="card card--form" id="formPyme" novalidate>
+        <h2 class="card__title">Tu vacante</h2>
+
+        <label class="field">
+          <span class="field__label">Describe el puesto y tu negocio <em>*</em></span>
+          <textarea id="pymeDescripcion" rows="6" required
+            placeholder="Ej.: Necesito un cocinero para mi pollería en Arequipa. Que sepa manejar la brasa, trabaje de tarde y tenga experiencia."></textarea>
+          <span class="field__hint">Menciona el rubro (pollería, taller, bodega, obra…) para una auditoría más precisa.</span>
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span class="field__label">Distrito</span>
+            <input type="text" id="pymeDistrito" placeholder="Ej.: Cayma" />
+          </label>
+          <label class="field">
+            <span class="field__label">Región</span>
+            <input type="text" id="pymeRegion" placeholder="Ej.: Arequipa" />
+          </label>
+        </div>
+
+        <label class="field">
+          <span class="field__label">N.º de trabajadores</span>
+          <input type="number" id="pymeTrabajadores" min="1" step="1" placeholder="Ej.: 6" />
+        </label>
+
+        <div class="actions">
+          <button type="submit" class="btn btn--primary" id="btnPyme">
+            <span class="btn__label">Auditar y formalizar vacante</span>
+          </button>
+          <button type="button" class="btn btn--ghost" data-demo="pyme">Usar ejemplo</button>
+        </div>
+      </form>
+
+      <div class="card card--result" id="resultPyme">
+        <div class="empty" id="emptyPyme">
+          <div class="empty__icon">🦺</div>
+          <p class="empty__title">Aún no hay vacante auditada</p>
+          <p class="empty__sub">Describe el puesto y presiona <em>Auditar y formalizar vacante</em>.</p>
+        </div>
+        <div class="loading" id="loadingPyme" hidden>
+          <div class="spinner"></div>
+          <p>Analizando con Gemini…</p>
+          <p class="loading__sub">Consultando conteos reales del MTPE con pandas.</p>
+        </div>
+        <div class="result" id="outPyme" hidden></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ====================================================== -->
+  <!-- VISTA 3 · MATCH & ENTREGA                              -->
+  <!-- ====================================================== -->
+  <section id="view-match" class="view" role="tabpanel" aria-labelledby="tab-match" hidden>
+    <div class="view__head">
+      <h1>Match &amp; Entrega</h1>
+      <p class="lead">El <strong>Agente de Cierre</strong> cruza el perfil del candidato con la vacante auditada y arma el paquete de contratación listo para enviar.</p>
+    </div>
+
+    <!-- Estado de insumos -->
+    <div class="checklist" id="checklist">
+      <div class="check" id="checkTalento">
+        <span class="check__state">○</span>
+        <div>
+          <strong>Perfil del candidato</strong>
+          <span class="check__detail" id="checkTalentoDetail">Pendiente — completa la Pestaña 1</span>
+        </div>
+        <button class="btn btn--mini" type="button" data-goto="talento">Ir</button>
+      </div>
+      <div class="check" id="checkPyme">
+        <span class="check__state">○</span>
+        <div>
+          <strong>Vacante auditada</strong>
+          <span class="check__detail" id="checkPymeDetail">Pendiente — completa la Pestaña 2</span>
+        </div>
+        <button class="btn btn--mini" type="button" data-goto="pyme">Ir</button>
+      </div>
+    </div>
+
+    <div class="actions actions--center">
+      <button class="btn btn--primary btn--lg" id="btnMatch" disabled>
+        <span class="btn__label">Calcular match y generar paquete</span>
+      </button>
+      <button type="button" class="btn btn--ghost" data-demo="match">Cargar ejemplo completo</button>
+    </div>
+
+    <div class="card card--result card--wide" id="resultMatch">
+      <div class="empty" id="emptyMatch">
+        <div class="empty__icon">🤝</div>
+        <p class="empty__title">Aún no hay match calculado</p>
+        <p class="empty__sub">Necesitas el perfil (Pestaña 1) y la vacante (Pestaña 2).</p>
+      </div>
+      <div class="loading" id="loadingMatch" hidden>
+        <div class="spinner"></div>
+        <p>Analizando con Gemini…</p>
+        <p class="loading__sub">Cruzando habilidades, brechas y compromisos de inducción SST.</p>
+      </div>
+      <div class="result" id="outMatch" hidden></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <span>ChambaSegura Pyme · Frontend HTML/CSS/JS · Backend FastAPI <code id="footApi">127.0.0.1:8000</code></span>
+  <span>Datos SST: notificaciones de accidentes mortales MTPE 2012–2024</span>
+</footer>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
+
+<script src="js/config.js"></script>
+<script src="js/mocks.js"></script>
+<script src="js/api.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
